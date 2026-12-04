@@ -144,13 +144,16 @@
     const candidates = [release.name, release.tag_name].filter(Boolean);
     for (const raw of candidates) {
       const value = String(raw).trim();
-      const match = value.match(/^(.+?)-Mod-Release(?=$|[-_\s(])/i);
+      // Explicit project prefix in renamed release titles, e.g. "-> FriendHub/Mibby-GeneralMod-release <-".
+      const renamed = value.match(/(?:^|[>\\s])([A-Za-zА-Яа-яЁё0-9][A-Za-zА-Яа-яЁё0-9 _-]*?)\\s*\\/\\s*[^/]*(?:mod[- ]?release|release)/i);
+      if (renamed) return renamed[1].replace(/[-_]+/g, " ").trim();
+      const match = value.match(/^(.+?)-Mod-Release(?=$|[-_\\s(])/i);
       if (match) return match[1].replace(/[-_]+/g, " ").trim();
     }
     // Дополнительный вариант: тег вида Test/1.2.0 или Test-1.2.0
     for (const raw of candidates) {
       const value = String(raw).trim();
-      const match = value.match(/^([A-Za-zА-Яа-яЁё0-9][\wА-Яа-яЁё -]*?)(?:\/|[-_])v?\d+\.\d+/i);
+      const match = value.match(/^([A-Za-zА-Яа-яЁё0-9][\\wА-Яа-яЁё -]*?)(?:\\/|[-_])v?\\d+\\.\\d+/i);
       if (match) return match[1].replace(/[-_]+/g, " ").trim();
     }
     return null;
@@ -269,11 +272,13 @@
       }
     });
     const hidden = new Set(cmsContent.hiddenProjects || []);
+    const metadataOrder = new Map(projectMetadata.map((item, index) => [item.id, index]));
     return built.filter(project => !hidden.has(project.id)).sort((a,b) => {
-      // FriendHub всегда закреплён первым; остальные проекты — по алфавиту.
-      const aPinned = a.name.toLowerCase() === "friendhub";
-      const bPinned = b.name.toLowerCase() === "friendhub";
-      if (aPinned !== bPinned) return aPinned ? -1 : 1;
+      const pinDifference = Number(Boolean(b.pinned)) - Number(Boolean(a.pinned));
+      if (pinDifference) return pinDifference;
+      const orderA = metadataOrder.has(a.id) ? metadataOrder.get(a.id) : Number.MAX_SAFE_INTEGER;
+      const orderB = metadataOrder.has(b.id) ? metadataOrder.get(b.id) : Number.MAX_SAFE_INTEGER;
+      if (orderA !== orderB) return orderA - orderB;
       return a.name.localeCompare(b.name, "ru");
     });
   }
@@ -282,7 +287,7 @@
     const term = filter.trim().toLowerCase();
     let ordered = projects.slice();
     if (sortSelect?.value === "latest") {
-      ordered.sort((a, b) => compareReleasesByPublishedFile(a.releases.slice().sort(compareReleasesByPublishedFile)[0] || {}, b.releases.slice().sort(compareReleasesByPublishedFile)[0] || {}));
+      ordered.sort((a, b) => (Number(Boolean(b.pinned)) - Number(Boolean(a.pinned))) || compareReleasesByPublishedFile(a.releases.slice().sort(compareReleasesByPublishedFile)[0] || {}, b.releases.slice().sort(compareReleasesByPublishedFile)[0] || {}));
     }
     const category = categoryFilter?.value || "all";
     const visible = ordered.filter(p =>
