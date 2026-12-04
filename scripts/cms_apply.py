@@ -128,6 +128,10 @@ def main():
             "minecraft": safe_text(project.get("minecraft", "Любая"), "minecraft", 40),
             "accent": accent, "features": features
         }
+        release_tag = project.get("release_tag", project.get("releaseTag", ""))
+        if release_tag:
+            record["releaseTag"] = safe_text(release_tag, "release tag", 120)
+        }
         if image_path:
             record["image"] = image_path
         else:
