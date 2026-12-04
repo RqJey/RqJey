@@ -44,6 +44,7 @@
   let pending = null;
   let editingProjectOriginalIcon = null;
   let editingNewsOriginalId = null;
+  let githubReleases = [];
   const $ = id => document.getElementById(id);
   const githubTokenField = $("githubToken");
   if (githubTokenField) {
@@ -70,8 +71,29 @@
     $("statCategories").textContent=content.categories.length;
     $("categoryOptions").innerHTML=content.categories.map(x=>'<option value="'+esc(x)+'">').join("");
   }
+  function releaseProjectName(release) {
+    for (const raw of [release.name, release.tag_name].filter(Boolean)) {
+      const value = String(raw).trim();
+      const renamed = value.match(/(?:^|[>\\s])([A-Za-zА-Яа-яЁё0-9][A-Za-zА-Яа-яЁё0-9 _-]*?)\\s*\\/\\s*[^/]*(?:mod[- ]?release|release)/i);
+      if (renamed) return renamed[1].replace(/[-_]+/g, " ").trim();
+      const legacy = value.match(/^(.+?)-Mod-Release(?=$|[-_\\s(])/i);
+      if (legacy) return legacy[1].replace(/[-_]+/g, " ").trim();
+    }
+    return null;
+  }
+  function latestReleaseFor(project) {
+    return githubReleases.filter(release => releaseProjectName(release)?.toLowerCase() === String(project.name||"").toLowerCase())
+      .sort((a,b) => Date.parse(b.published_at||b.created_at||0)-Date.parse(a.published_at||a.created_at||0))[0] || null;
+  }
   function renderProjects() {
-    $("projectList").innerHTML=content.projects.map(p=>'<article class="content-record">' + (p.image?'<img class="content-record-image" src="../'+esc(p.image)+'" alt="">':"") + '<div class="content-record-main"><div class="content-record-title"><span class="content-record-icon">'+esc(p.icon||"✳")+'</span><strong>'+esc(p.name)+'</strong><span class="content-record-accent">'+esc(p.accent||"") + '</span></div><small>'+esc(p.category)+' · Minecraft '+esc(p.minecraft||"")+' · ID: '+esc(p.id)+'</small><p>'+esc(p.description||"")+'</p>'+(p.features?.length?'<ul>'+p.features.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':"")+'</div><div class="record-actions"><button data-move-project-up="'+esc(p.id)+'" '+(content.projects.indexOf(p)===0?'disabled':'')+' aria-label="Переместить выше">↑</button><button data-move-project-down="'+esc(p.id)+'" '+(content.projects.indexOf(p)===content.projects.length-1?'disabled':'')+' aria-label="Переместить ниже">↓</button><button data-edit-project="'+esc(p.id)+'">Изменить</button><button class="danger" data-delete-project="'+esc(p.id)+'">Удалить</button></div></article>').join("")||'<p class="hint">Пока нет проектов.</p>';
+    $("projectList").innerHTML=content.projects.map(p=>{
+      const release=latestReleaseFor(p);
+      const asset=(release?.assets||[]).filter(item=>item.state==="uploaded").sort((a,b)=>Date.parse(b.created_at||b.updated_at||0)-Date.parse(a.created_at||a.updated_at||0))[0];
+      const releaseLine=release
+        ? '<small class="project-release-info">Последний релиз: '+esc(release.tag_name||release.name||"—")+(asset?' · '+esc(asset.name):' · без файлов')+'</small>'
+        : '<small class="project-release-info muted">Релиз не найден в GitHub Releases</small>';
+      return '<article class="content-record">' + (p.image?'<img class="content-record-image" src="../'+esc(p.image)+'" alt="">':"") + '<div class="content-record-main"><div class="content-record-title"><span class="content-record-icon">'+esc(p.icon||"✳")+'</span><strong>'+esc(p.name)+'</strong><span class="content-record-accent">'+esc(p.accent||"") + '</span>'+(p.pinned?'<span class="content-record-pinned">★ ЗАКРЕПЛЕНО</span>':'')+'</div><small>'+esc(p.category)+' · Minecraft '+esc(p.minecraft||"")+' · ID: '+esc(p.id)+'</small>'+releaseLine+'<p>'+esc(p.description||"")+'</p>'+(p.features?.length?'<ul>'+p.features.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':"")+'</div><div class="record-actions"><button data-toggle-pin="'+esc(p.id)+'">'+(p.pinned?'★ Открепить':'☆ Закрепить')+'</button><button data-move-project-up="'+esc(p.id)+'" '+(content.projects.indexOf(p)===0?'disabled':'')+' aria-label="Переместить выше">↑</button><button data-move-project-down="'+esc(p.id)+'" '+(content.projects.indexOf(p)===content.projects.length-1?'disabled':'')+' aria-label="Переместить ниже">↓</button><button data-edit-project="'+esc(p.id)+'">Изменить</button><button class="danger" data-delete-project="'+esc(p.id)+'">Удалить</button></div></article>';
+    }).join("")||'<p class="hint">Пока нет проектов.</p>';
   }
   function renderNews() {
     $("newsList").innerHTML=content.news.map(n=>'<article class="content-record news-record">'+(n.image?'<img class="content-record-image" src="../'+esc(n.image)+'" alt="">':"")+'<div class="content-record-main"><div class="content-record-title"><strong>'+esc(n.title)+'</strong><span class="content-record-date">'+esc(n.date||"") + '</span></div><small>ID: '+esc(n.id)+'</small><p class="news-record-body">'+esc(n.body||"")+'</p></div><div class="record-actions"><button data-edit-news="'+esc(n.id)+'">Изменить</button><button class="danger" data-delete-news="'+esc(n.id)+'">Удалить</button></div></article>').join("")||'<p class="hint">Новостей пока нет.</p>';
@@ -90,6 +112,8 @@
   $("projectList").addEventListener("click",e=>{
     const edit=e.target.closest("[data-edit-project]"), del=e.target.closest("[data-delete-project]");
     const up=e.target.closest("[data-move-project-up]"), down=e.target.closest("[data-move-project-down]");
+    const pin=e.target.closest("[data-toggle-pin]");
+    if(pin){const project=content.projects.find(item=>item.id===pin.dataset.togglePin);if(project)setPayload({action:"set_project_pinned",id:project.id,pinned:!project.pinned});}
     if(edit)editProject(edit.dataset.editProject);
     if(del){const id=del.dataset.deleteProject;if(confirm("Подготовить удаление проекта "+id+"?"))setPayload({action:"delete_project",id});}
     if(up || down){
@@ -137,7 +161,7 @@
     setPayload({action:"update_homepage",homepage});
   });
   function describePayload(p){
-    const labels={save_project:"Сохранение проекта",delete_project:"Удаление проекта",publish_news:"Публикация новости",delete_news:"Удаление новости",save_categories:"Обновление категорий",update_homepage:"Изменение главной страницы",reorder_projects:"Изменение порядка карточек",restore_content:"Восстановление резервной копии"};
+    const labels={save_project:"Сохранение проекта",delete_project:"Удаление проекта",set_project_pinned:"Закрепление карточки",publish_news:"Публикация новости",delete_news:"Удаление новости",save_categories:"Обновление категорий",update_homepage:"Изменение главной страницы",reorder_projects:"Изменение порядка карточек",restore_content:"Восстановление резервной копии"};
     const details=[];
     if(p.action==="save_project")details.push("Проект: "+(p.project?.name||p.project?.id||"—"));
     if(p.action==="delete_project")details.push("Проект: "+p.id);
@@ -146,6 +170,7 @@
     if(p.action==="save_categories")details.push("Категорий: "+(p.categories||[]).length);
     if(p.action==="update_homepage")details.push("Текстовых полей: "+Object.keys(p.homepage||{}).length);
     if(p.action==="reorder_projects")details.push("Карточек: "+(p.order||[]).length);
+    if(p.action==="set_project_pinned")details.push("Проект: "+p.id+" · "+(p.pinned?"закреплён":"откреплён"));
     if(p.action==="restore_content")details.push("Проектов: "+(p.content?.projects||[]).length+", новостей: "+(p.content?.news||[]).length);
     return (labels[p.action]||p.action)+". "+details.join(" · ");
   }
@@ -187,7 +212,7 @@
   });
   function renderHistory(){
     const entries=content.adminLog||[];
-    const names={save_project:"Изменение проекта",delete_project:"Удаление проекта",publish_news:"Публикация новости",delete_news:"Удаление новости",save_categories:"Изменение категорий",update_homepage:"Изменение главной страницы",reorder_projects:"Изменение порядка карточек",restore_content:"Восстановление резервной копии"};
+    const names={save_project:"Изменение проекта",delete_project:"Удаление проекта",set_project_pinned:"Закрепление карточки",publish_news:"Публикация новости",delete_news:"Удаление новости",save_categories:"Изменение категорий",update_homepage:"Изменение главной страницы",reorder_projects:"Изменение порядка карточек",restore_content:"Восстановление резервной копии"};
     $("activityLog").innerHTML=entries.slice().reverse().map(entry=>{
       const date=entry.at?new Date(entry.at).toLocaleString("ru-RU"):"Дата неизвестна";
       return '<article class="activity-entry"><span class="activity-dot"></span><div><strong>'+esc(names[entry.action]||entry.action||"Изменение")+'</strong><small>'+esc(date)+'</small></div></article>';
@@ -236,6 +261,10 @@
       }
       case "delete_project":
         return (data.hiddenProjects || []).includes(payload.id) || !(data.projects || []).some(item => item.id === payload.id);
+      case "set_project_pinned": {
+        const item=(data.projects||[]).find(project=>project.id===payload.id);
+        return !!item && Boolean(item.pinned)===Boolean(payload.pinned);
+      }
       case "save_categories":
         return JSON.stringify(data.categories || []) === JSON.stringify(payload.categories || []);
       case "update_homepage":
@@ -345,5 +374,14 @@
       for(const [key,id] of Object.entries(homepageInputs)) $(id).value=content.homepage[key]||homepageDefaults[key];
     }catch(error){toast("Не удалось загрузить CMS-данные: "+error.message);}
   }
+  async function loadProjectReleases(){
+    try{
+      const response=await fetch("https://api.github.com/repos/RqJey/Minecraft-Mods/releases?per_page=100",{cache:"no-store",headers:{Accept:"application/vnd.github+json"}});
+      if(!response.ok)return;
+      githubReleases=await response.json();
+      renderProjects();
+    }catch(_){}
+  }
   init();
+  loadProjectReleases();
 })();
