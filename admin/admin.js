@@ -82,16 +82,18 @@
     return null;
   }
   function latestReleaseFor(project) {
-    return githubReleases.filter(release => releaseProjectName(release)?.toLowerCase() === String(project.name||"").toLowerCase())
-      .sort((a,b) => Date.parse(b.published_at||b.created_at||0)-Date.parse(a.published_at||a.created_at||0))[0] || null;
+    const releases = project.releaseTag
+      ? githubReleases.filter(release => String(release.tag_name||"").toLowerCase() === String(project.releaseTag).toLowerCase())
+      : githubReleases.filter(release => releaseProjectName(release)?.toLowerCase() === String(project.name||"").toLowerCase());
+    return releases.sort((a,b) => Date.parse(b.published_at||b.created_at||0)-Date.parse(a.published_at||a.created_at||0))[0] || null;
   }
   function renderProjects() {
     $("projectList").innerHTML=content.projects.map(p=>{
       const release=latestReleaseFor(p);
       const asset=(release?.assets||[]).filter(item=>item.state==="uploaded").sort((a,b)=>Date.parse(b.created_at||b.updated_at||0)-Date.parse(a.created_at||a.updated_at||0))[0];
       const releaseLine=release
-        ? '<small class="project-release-info">Последний релиз: '+esc(release.tag_name||release.name||"—")+(asset?' · '+esc(asset.name):' · без файлов')+'</small>'
-        : '<small class="project-release-info muted">Релиз не найден в GitHub Releases</small>';
+        ? '<small class="project-release-info">Релиз: '+esc(release.tag_name||release.name||"—")+(asset?' · '+esc(asset.name):' · без файлов')+'</small>'
+        : '<small class="project-release-info muted">'+(p.releaseTag?'Тег '+esc(p.releaseTag)+' не найден — карточка сохранена':'Релиз не найден; можно указать тег в настройках проекта')+'</small>';
       return '<article class="content-record">' + (p.image?'<img class="content-record-image" src="../'+esc(p.image)+'" alt="">':"") + '<div class="content-record-main"><div class="content-record-title"><span class="content-record-icon">'+esc(p.icon||"✳")+'</span><strong>'+esc(p.name)+'</strong><span class="content-record-accent">'+esc(p.accent||"") + '</span>'+(p.pinned?'<span class="content-record-pinned">★ ЗАКРЕПЛЕНО</span>':'')+'</div><small>'+esc(p.category)+' · Minecraft '+esc(p.minecraft||"")+' · ID: '+esc(p.id)+'</small>'+releaseLine+'<p>'+esc(p.description||"")+'</p>'+(p.features?.length?'<ul>'+p.features.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':"")+'</div><div class="record-actions"><button data-toggle-pin="'+esc(p.id)+'">'+(p.pinned?'★ Открепить':'☆ Закрепить')+'</button><button data-move-project-up="'+esc(p.id)+'" '+(content.projects.indexOf(p)===0?'disabled':'')+' aria-label="Переместить выше">↑</button><button data-move-project-down="'+esc(p.id)+'" '+(content.projects.indexOf(p)===content.projects.length-1?'disabled':'')+' aria-label="Переместить ниже">↓</button><button data-edit-project="'+esc(p.id)+'">Изменить</button><button class="danger" data-delete-project="'+esc(p.id)+'">Удалить</button></div></article>';
     }).join("")||'<p class="hint">Пока нет проектов.</p>';
   }
@@ -99,12 +101,12 @@
     $("newsList").innerHTML=content.news.map(n=>'<article class="content-record news-record">'+(n.image?'<img class="content-record-image" src="../'+esc(n.image)+'" alt="">':"")+'<div class="content-record-main"><div class="content-record-title"><strong>'+esc(n.title)+'</strong><span class="content-record-date">'+esc(n.date||"") + '</span></div><small>ID: '+esc(n.id)+'</small><p class="news-record-body">'+esc(n.body||"")+'</p></div><div class="record-actions"><button data-edit-news="'+esc(n.id)+'">Изменить</button><button class="danger" data-delete-news="'+esc(n.id)+'">Удалить</button></div></article>').join("")||'<p class="hint">Новостей пока нет.</p>';
   }
   function resetProject() {
-    $("projectForm").reset(); editingProjectOriginalIcon = null; $("pIcon").value="✳"; $("pMinecraft").value="26.3"; $("pAccent").value="violet"; $("projectFormTitle").textContent="Новый проект"; $("pId").disabled=false;
+    $("projectForm").reset(); editingProjectOriginalIcon = null; $("pReleaseTag").value=""; $("pIcon").value="✳"; $("pMinecraft").value="26.3"; $("pAccent").value="violet"; $("projectFormTitle").textContent="Новый проект"; $("pId").disabled=false;
   }
   function editProject(id) {
     const p=content.projects.find(x=>x.id===id); if(!p)return;
     editingProjectOriginalIcon = p.icon || "✳";
-    $("pId").value=p.id; $("pId").disabled=true; $("pName").value=p.name||""; $("pCategory").value=p.category||""; $("pMinecraft").value=p.minecraft||""; $("pIcon").value=p.icon||"✳"; $("pAccent").value=p.accent||"violet"; $("pDescription").value=p.description||""; $("pFeatures").value=(p.features||[]).join("\n"); $("pImage").value="";
+    $("pId").value=p.id; $("pId").disabled=true; $("pName").value=p.name||""; $("pCategory").value=p.category||""; $("pMinecraft").value=p.minecraft||""; $("pReleaseTag").value=p.releaseTag||""; $("pIcon").value=p.icon||"✳"; $("pAccent").value=p.accent||"violet"; $("pDescription").value=p.description||""; $("pFeatures").value=(p.features||[]).join("\n"); $("pImage").value="";
     $("projectFormTitle").textContent="Редактировать: "+p.name; $("projectForm").scrollIntoView({behavior:"smooth",block:"start"});
   }
   document.querySelectorAll(".nav-item").forEach(btn=>btn.addEventListener("click",()=>showView(btn.dataset.view)));
@@ -139,7 +141,7 @@
     const icon=$("pIcon").value.trim()||"✳";
     const imageUrl=$("pImage").value.trim();
     const clearImage=!!old?.image && !!editingProjectOriginalIcon && icon!==editingProjectOriginalIcon && !imageUrl;
-    setPayload({action:"save_project",project:{id,name:$("pName").value.trim(),category:$("pCategory").value.trim(),minecraft:$("pMinecraft").value.trim()||"Любая",icon,accent:$("pAccent").value,description:$("pDescription").value.trim(),features:$("pFeatures").value.split("\n").map(x=>x.trim()).filter(Boolean),image_url:imageUrl,...(clearImage?{clear_image:true}:{}),...(old?.image&&!imageUrl&&!clearImage?{image:old.image}:{})}});
+    setPayload({action:"save_project",project:{id,name:$("pName").value.trim(),category:$("pCategory").value.trim(),minecraft:$("pMinecraft").value.trim()||"Любая",release_tag:$("pReleaseTag").value.trim(),icon,accent:$("pAccent").value,description:$("pDescription").value.trim(),features:$("pFeatures").value.split("\n").map(x=>x.trim()).filter(Boolean),image_url:imageUrl,...(clearImage?{clear_image:true}:{}),...(old?.image&&!imageUrl&&!clearImage?{image:old.image}:{})}});
   });
   $("newsForm").addEventListener("submit",e=>{
     e.preventDefault();const id=$("nId").value.trim().toLowerCase();if(!/^[a-z0-9][a-z0-9-]*$/.test(id)){toast("Проверь ID новости");return;}
