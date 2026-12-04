@@ -91,7 +91,8 @@
         "Личные сообщения",
         "Голосовой чат"
       ],
-      "releaseTag": "Mibby-Mod-Release(26.3-26.3)"
+      "releaseTag": "Mibby-Mod-Release(26.3-26.3)",
+      "pinned": true
     }
   ],
   "news": [
@@ -175,6 +176,10 @@
     {
       "at": "2026-12-04T17:56:14.738022+00:00",
       "action": "save_project"
+    },
+    {
+      "at": "2026-12-04T17:57:12.524201+00:00",
+      "action": "set_project_pinned"
     }
   ]
 }
