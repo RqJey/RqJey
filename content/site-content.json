@@ -80,8 +80,8 @@
     },
     {
       "id": "friendhub",
-      "name": "FriendHub",
-      "icon": "⌘",
+      "name": "FriendHub/Mibby(New Name)",
+      "icon": "🥳",
       "category": "Общение",
       "description": "Система друзей, личные сообщения и приглашения в голосовой чат — всё в одном удобном меню.",
       "minecraft": "26.3",
@@ -167,6 +167,10 @@
     {
       "at": "2026-12-04T17:33:50.419010+00:00",
       "action": "delete_project"
+    },
+    {
+      "at": "2026-12-04T17:54:28.472575+00:00",
+      "action": "save_project"
     }
   ]
 }
