@@ -233,15 +233,16 @@
   function buildProjects(releases) {
     const groups = new Map();
     releases.forEach(release => {
-      const modName = getModName(release);
+      const linkedMetadata = projectMetadata.find(project => project.releaseTag && String(project.releaseTag).toLowerCase() === String(release.tag_name || "").toLowerCase());
+      const modName = linkedMetadata?.name || getModName(release);
       if (!modName) return;
-      const key = modName.toLowerCase();
-      if (!groups.has(key)) groups.set(key, { name: modName, releases: [] });
+      const key = linkedMetadata ? "project:" + linkedMetadata.id : modName.toLowerCase();
+      if (!groups.has(key)) groups.set(key, { name: modName, metadata: linkedMetadata || null, releases: [] });
       groups.get(key).releases.push(release);
     });
 
     const built = Array.from(groups.values()).map((group, index) => {
-      const metadata = projectMetadata.find(p => p.name.toLowerCase() === group.name.toLowerCase());
+      const metadata = group.metadata || projectMetadata.find(p => p.name.toLowerCase() === group.name.toLowerCase());
       return {
         ...(metadata || {}),
         id: metadata?.id || makeId(group.name),
