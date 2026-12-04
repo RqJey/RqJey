@@ -23,6 +23,22 @@
   ],
   "projects": [
     {
+      "id": "friendhub",
+      "name": "FriendHub / Mibby (New Name)",
+      "icon": "🥳",
+      "category": "Общение",
+      "description": "Система друзей, личные сообщения и приглашения в голосовой чат — всё в одном удобном меню.",
+      "minecraft": "26.2-26.3",
+      "accent": "purple",
+      "features": [
+        "Список друзей",
+        "Личные сообщения",
+        "Голосовой чат"
+      ],
+      "releaseTag": "Mibby-Mod-Release(26.3-26.3)",
+      "pinned": true
+    },
+    {
       "id": "itemly",
       "name": "Itemly",
       "icon": "⚒️",
@@ -77,22 +93,6 @@
         "Свои команды",
         "Несколько страниц"
       ]
-    },
-    {
-      "id": "friendhub",
-      "name": "FriendHub / Mibby (New Name)",
-      "icon": "🥳",
-      "category": "Общение",
-      "description": "Система друзей, личные сообщения и приглашения в голосовой чат — всё в одном удобном меню.",
-      "minecraft": "26.2-26.3",
-      "accent": "purple",
-      "features": [
-        "Список друзей",
-        "Личные сообщения",
-        "Голосовой чат"
-      ],
-      "releaseTag": "Mibby-Mod-Release(26.3-26.3)",
-      "pinned": true
     }
   ],
   "news": [
@@ -180,6 +180,10 @@
     {
       "at": "2026-12-04T17:57:12.524201+00:00",
       "action": "set_project_pinned"
+    },
+    {
+      "at": "2026-12-04T17:58:37.407725+00:00",
+      "action": "reorder_projects"
     }
   ]
 }
