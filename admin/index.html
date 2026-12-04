@@ -59,6 +59,7 @@
             <label>ID (латиница, цифры, дефис)<input id="pId" required pattern="[a-z0-9][a-z0-9-]*" maxlength="80" placeholder="friendhub"></label>
             <label>Категория<input id="pCategory" required list="categoryOptions" maxlength="60" placeholder="Общение"><datalist id="categoryOptions"></datalist></label>
             <label>Версия Minecraft<input id="pMinecraft" maxlength="40" value="26.3"></label>
+            <label class="wide">Тег GitHub-релиза (необязательно)<input id="pReleaseTag" maxlength="120" placeholder="Например, FriendHub-Release-1.0.8"><small>Точная привязка к тегу из GitHub Releases. Если тег изменится, просто обнови его здесь — карточка проекта останется на месте.</small></label>
             <label>Иконка (эмодзи/символ)<input id="pIcon" maxlength="32" value="✳"></label>
             <label>Цвет карточки<select id="pAccent"><option>violet</option><option>blue</option><option>green</option><option>purple</option><option>orange</option></select></label>
             <label class="wide">Описание<textarea id="pDescription" required maxlength="2000" rows="3"></textarea></label>
