@@ -141,6 +141,19 @@ def main():
         if category not in data["categories"]:
             data["categories"].append(category)
 
+    elif action == "set_project_pinned":
+        item_id = safe_id(payload.get("id", ""))
+        pinned = payload.get("pinned")
+        if not isinstance(pinned, bool):
+            fail("Pinned state must be a boolean")
+        project = next((p for p in data["projects"] if p.get("id") == item_id), None)
+        if project is None:
+            fail("Project not found")
+        if pinned:
+            project["pinned"] = True
+        else:
+            project.pop("pinned", None)
+
     elif action == "delete_project":
         item_id = safe_id(payload.get("id", ""))
         data["projects"] = [p for p in data["projects"] if p.get("id") != item_id]
