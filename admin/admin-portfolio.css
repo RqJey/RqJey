@@ -40,3 +40,9 @@
 .portfolio-admin .login-card label{color:var(--muted)}
 .portfolio-admin .login-foot{color:#75827b}
 @media(max-width:800px){.portfolio-admin .sidebar{background:#0e1317}.portfolio-admin .sidebar nav{scrollbar-color:#3b484e transparent}}
+
+/* Project pin and live GitHub release metadata */
+.portfolio-admin .content-record-pinned{padding:3px 7px;border:1px solid #52634a;border-radius:20px;color:var(--accent);font-size:9px;letter-spacing:.5px}
+.portfolio-admin .project-release-info{display:block;margin-top:5px;color:#c5d6b2;font-size:10px;overflow-wrap:anywhere}
+.portfolio-admin .project-release-info.muted{color:#78847d}
+.portfolio-admin .record-actions button[data-toggle-pin]{border-color:#52634a;color:var(--accent)}
