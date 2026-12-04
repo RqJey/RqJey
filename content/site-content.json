@@ -77,6 +77,20 @@
         "Свои команды",
         "Несколько страниц"
       ]
+    },
+    {
+      "id": "friendhub",
+      "name": "FriendHub",
+      "icon": "⌘",
+      "category": "Общение",
+      "description": "Система друзей, личные сообщения и приглашения в голосовой чат — всё в одном удобном меню.",
+      "minecraft": "26.3",
+      "accent": "purple",
+      "features": [
+        "Список друзей",
+        "Личные сообщения",
+        "Голосовой чат"
+      ]
     }
   ],
   "news": [
@@ -95,9 +109,7 @@
       "image": "assets/cms/news-ad.png"
     }
   ],
-  "hiddenProjects": [
-    "friendhub"
-  ],
+  "hiddenProjects": [],
   "adminLog": [
     {
       "at": "2026-11-08T12:36:18.415761+00:00",
