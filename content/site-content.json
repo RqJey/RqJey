@@ -65,20 +65,6 @@
       ]
     },
     {
-      "id": "friendhub",
-      "name": "FriendHub",
-      "icon": "🤫",
-      "category": "Общение",
-      "description": "Система друзей, личные сообщения и приглашения в голосовой чат — всё в одном удобном меню.",
-      "minecraft": "26.2–26.3",
-      "accent": "purple",
-      "features": [
-        "Список друзей",
-        "Личные сообщения",
-        "Голосовой чат"
-      ]
-    },
-    {
       "id": "fastcmd",
       "name": "FastCmd",
       "icon": "⚙️",
@@ -109,7 +95,9 @@
       "image": "assets/cms/news-ad.png"
     }
   ],
-  "hiddenProjects": [],
+  "hiddenProjects": [
+    "friendhub"
+  ],
   "adminLog": [
     {
       "at": "2026-11-08T12:36:18.415761+00:00",
@@ -162,6 +150,10 @@
     {
       "at": "2026-11-17T16:34:10.906554+00:00",
       "action": "update_homepage"
+    },
+    {
+      "at": "2026-12-04T17:33:50.419010+00:00",
+      "action": "delete_project"
     }
   ]
 }
