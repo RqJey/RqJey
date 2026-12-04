@@ -74,9 +74,9 @@
   function releaseProjectName(release) {
     for (const raw of [release.name, release.tag_name].filter(Boolean)) {
       const value = String(raw).trim();
-      const renamed = value.match(/(?:^|[>\\s])([A-Za-zА-Яа-яЁё0-9][A-Za-zА-Яа-яЁё0-9 _-]*?)\\s*\\/\\s*[^/]*(?:mod[- ]?release|release)/i);
+      const renamed = value.match(/(?:^|[>\s])([A-Za-zА-Яа-яЁё0-9][A-Za-zА-Яа-яЁё0-9 _-]*?)\s*\/\s*[^/]*(?:mod[- ]?release|release)/i);
       if (renamed) return renamed[1].replace(/[-_]+/g, " ").trim();
-      const legacy = value.match(/^(.+?)-Mod-Release(?=$|[-_\\s(])/i);
+      const legacy = value.match(/^(.+?)-Mod-Release(?=$|[-_\s(])/i);
       if (legacy) return legacy[1].replace(/[-_]+/g, " ").trim();
     }
     return null;
