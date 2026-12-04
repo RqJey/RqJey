@@ -145,15 +145,15 @@
     for (const raw of candidates) {
       const value = String(raw).trim();
       // Explicit project prefix in renamed release titles, e.g. "-> FriendHub/Mibby-GeneralMod-release <-".
-      const renamed = value.match(/(?:^|[>\\s])([A-Za-zА-Яа-яЁё0-9][A-Za-zА-Яа-яЁё0-9 _-]*?)\\s*\\/\\s*[^/]*(?:mod[- ]?release|release)/i);
+      const renamed = value.match(/(?:^|[>\s])([A-Za-zА-Яа-яЁё0-9][A-Za-zА-Яа-яЁё0-9 _-]*?)\s*\/\s*[^/]*(?:mod[- ]?release|release)/i);
       if (renamed) return renamed[1].replace(/[-_]+/g, " ").trim();
-      const match = value.match(/^(.+?)-Mod-Release(?=$|[-_\\s(])/i);
+      const match = value.match(/^(.+?)-Mod-Release(?=$|[-_\s(])/i);
       if (match) return match[1].replace(/[-_]+/g, " ").trim();
     }
     // Дополнительный вариант: тег вида Test/1.2.0 или Test-1.2.0
     for (const raw of candidates) {
       const value = String(raw).trim();
-      const match = value.match(/^([A-Za-zА-Яа-яЁё0-9][\\wА-Яа-яЁё -]*?)(?:\\/|[-_])v?\\d+\\.\\d+/i);
+      const match = value.match(/^([A-Za-zА-Яа-яЁё0-9][\wА-Яа-яЁё -]*?)(?:\/|[-_])v?\d+\.\d+/i);
       if (match) return match[1].replace(/[-_]+/g, " ").trim();
     }
     return null;
